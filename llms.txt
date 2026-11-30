@@ -15,8 +15,8 @@
 
 ## Branches (Open Daily Except Friday)
 
-- [Toriel Branch – Mansoura](https://www.google.com/maps/place/?q=place_id:ChIJh912GQCd9xQRwB3FKimALsA): Paint protection, window tinting and Glass Guard. Saad Zaghloul St., Al-Haramain Tower, Toriel El Gedida, Mansoura. Phone / WhatsApp: +20 100 008 5431.
-- [Hay El Gamaa Branch – Mansoura](https://www.google.com/maps/place/?q=place_id:ChIJGdU-d5Gd9xQRnKw5fYZSwGc): Car care, rim repairs, calipers, bodywork and paint. 45 El-Khalifa El-Maamoun St., off Ahmed Maher St., Hay El Gamaa, Mansoura. Phone / WhatsApp: +20 110 324 8800.
+- [Toriel Branch – Mansoura](https://www.google.com/maps/place/?q=place_id:ChIJh912GQCd9xQRwB3FKimALsA): Saad Zaghloul St., Al-Haramain Tower, Toriel El Gedida, Mansoura. Phone / WhatsApp: +20 100 008 5431.
+- [Hay El Gamaa Branch – Mansoura](https://www.google.com/maps/place/?q=place_id:ChIJGdU-d5Gd9xQRnKw5fYZSwGc): 45 El-Khalifa El-Maamoun St., off Ahmed Maher St., Hay El Gamaa, Mansoura. Phone / WhatsApp: +20 110 324 8800.
 
 ## Booking & Contact
 
@@ -29,5 +29,5 @@
 
 ## Website
 
-- [Home](https://shinygarageppf.com/): Select a service for the matching branch, request a quote on WhatsApp, browse completed projects and protection FAQs, or open branch maps and reviews.
+- [Home](https://shinygarageppf.com/): Services, interactive protection map, warranties, work gallery, online booking, FAQ, and Mansoura branches.
 - [Sitemap](https://shinygarageppf.com/sitemap.xml)
