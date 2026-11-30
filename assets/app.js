@@ -91,17 +91,8 @@
   }
 
   /* --------------------------------------------------------------------------
-     4. Hero Spotlight + Mouse-Driven 2.5D Car Perspective Stage
+     4. Mouse-Driven 2.5D Car Perspective Stage
      -------------------------------------------------------------------------- */
-  const hero = $(".hero");
-  if (hero && matchMedia("(hover:hover)").matches) {
-    hero.addEventListener("mousemove", e => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
-      hero.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
-    });
-  }
-
   const ZONES = [
     {
       k: "ZONE 01 · FRONT IMPACT",

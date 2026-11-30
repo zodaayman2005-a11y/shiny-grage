@@ -37,9 +37,9 @@ svg{flex-shrink:0}
 @keyframes mq{to{transform:translateX(-50%)}}
 
 /* ==========================================================================
-   DUAL-MODE NAVBAR (Dark Transparent over Hero -> Crisp White Livery on Scroll)
+   STICKY NAVIGATION
    ========================================================================== */
-.nav{position:fixed;inset:0 0 auto;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,48px);background:linear-gradient(rgba(5,6,9,.86),rgba(5,6,9,.28) 72%,transparent);color:#fff;transition:background .38s var(--ease),color .32s,padding .32s,box-shadow .32s}
+.nav{position:sticky;inset:0 0 auto;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,48px);background:var(--ink);color:#fff;transition:background .38s var(--ease),color .32s,padding .32s,box-shadow .32s}
 .nav.sc{background:rgba(244,244,242,.95);color:var(--ink);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line),0 12px 32px -18px rgba(0,0,0,.22);padding-block:10px}
 .nav-logo{position:relative;display:inline-flex;align-items:center;height:52px}
 .nav.sc .nav-logo{height:44px}
@@ -83,31 +83,27 @@ svg{flex-shrink:0}
 }
 
 /* ==========================================================================
-   1. HERO — MIDNIGHT APEX SPOTLIGHT OVER REAL STUDIO PHOTO #7 (bmwFront)
+   STUDIO HERO
    ========================================================================== */
-.hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;align-items:flex-end;background:#050609;color:#f5f6fa;--mx:38%;--my:46%}
-.hero-bg{position:absolute;inset:0;z-index:0}
-.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;filter:brightness(.62) contrast(1.1) saturate(1.04);transform:scale(1.03);will-change:transform}
-.hero-spot{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(580px circle at var(--mx) var(--my),rgba(227,30,36,.34),rgba(255,255,255,.06) 36%,rgba(5,6,9,.8) 76%)}
-.hero-slash{position:absolute;top:-10%;bottom:-10%;left:26%;width:3px;background:linear-gradient(180deg,transparent,var(--red) 28%,#ff787d 50%,var(--red) 72%,transparent);transform:skewX(-18deg);box-shadow:0 0 32px 4px rgba(227,30,36,.85);z-index:2;pointer-events:none}
-.hero-bgword{position:absolute;top:15%;left:0;right:0;text-align:center;font:italic 900 clamp(68px,17vw,270px)/.84 "Saira";letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.12);white-space:nowrap;pointer-events:none;z-index:1;direction:ltr;user-select:none}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,9,.72) 0%,rgba(5,6,9,.22) 34%,rgba(5,6,9,.78) 74%,#050609 100%);z-index:2;pointer-events:none}
-.hero-in{position:relative;z-index:3;width:min(1260px,100% - 32px);margin:0 auto;padding:118px 0 clamp(44px,7vh,88px);display:grid;grid-template-columns:1.28fr .72fr;gap:28px;align-items:end}
-.hero-hud{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;background:rgba(5,6,9,.82);border:1px solid rgba(227,30,36,.6);font:700 12px "JetBrains Mono";letter-spacing:.18em;color:#ff6b70;margin-bottom:14px}
-.hero-hud i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:blink 1.4s infinite}
+.hero {
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  align-items: center;
+  background: linear-gradient(#f8f8fa, #f8e8eb);
+}
+.hero img {
+  width: 100%;
+  height: 100%;
+  max-height: 155vw;
+  object-fit: cover;
+}
+
 @keyframes blink{50%{opacity:.2}}
-.hero h1{font:400 clamp(40px,6.2vw,92px)/1.06 "Lalezar";text-shadow:0 10px 38px rgba(0,0,0,.86)}
-.hero h1 em{font-style:normal;color:var(--red-hi)}
-.hero-side{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
-.hero-lead{color:#dde1ea;font-size:clamp(15.5px,1.45vw,18px);line-height:1.72;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
-.hero-tele{position:relative;z-index:4;border-top:1px solid rgba(255,255,255,.14);background:#07080c;color:#a5aab8;padding:16px 0 36px}
-.hero-tele .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;font:700 13px "JetBrains Mono"}
-.hero-tele b{color:#fff;margin-inline-start:6px;font-family:"IBM Plex Sans Arabic","JetBrains Mono",sans-serif}
-.hero-tele i{color:#ff5259;font-style:normal}
 
 /* Tilted White Livery Marquee bridging Dark Hero -> Light Page */
-.wl-mq-w{position:relative;z-index:6;overflow:hidden;margin-top:-26px;padding:18px 0}
+.wl-mq-w{position:relative;z-index:6;overflow:hidden;padding:18px 0}
 .wl-mq{background:var(--ink);transform:rotate(-1.8deg) scaleX(1.06);padding:15px 0;box-shadow:0 16px 40px -18px rgba(0,0,0,.45)}
 .wl-mq span{font:italic 900 clamp(19px,2.4vw,30px) "Saira";color:#fff;padding:0 24px;display:flex;align-items:center;gap:24px}
 .wl-mq span::after{content:"";width:15px;height:15px;background:var(--red);transform:skewX(-14deg)}
@@ -623,9 +619,7 @@ svg{flex-shrink:0}
   .lap-sectors{grid-template-columns:1fr 1fr}
 }
 @media (max-width:920px){
-  .hero-in,.zmap-shell,.dt,.ba-grid,.brs,.ask-grid{grid-template-columns:1fr}
-  .hero-bg img{object-position:50% 56%}
-  .hero-slash{display:none}
+  .zmap-shell,.dt,.ba-grid,.brs,.ask-grid{grid-template-columns:1fr}
   .wl-stats{grid-template-columns:1fr 1fr}
   .wl-st:nth-child(3){border-right:0}
   .wl-st:nth-child(n+3){border-top:1.5px solid rgba(255,255,255,.26)}
