@@ -1,481 +1,70 @@
-/* ==========================================================================
-   Shiny Garage — Production App Engine (GSAP + ScrollTrigger + Lenis + Dual Mode)
-   ========================================================================== */
-(() => {
-  "use strict";
-
-  /* Launch Mode Config: switch mode to "call" if booking app is ever offline */
-  const APP_CONFIG = {
-    mode: "app", // "app" | "call"
-    url: "https://book.shinygarageppf.com",
-    waMain: "201103248800"
-  };
-
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* --------------------------------------------------------------------------
-     1. Dual Launch Mode ("app" vs "call" fallback)
-     -------------------------------------------------------------------------- */
-  const callModal = $("#call-modal");
-  const openModal = el => { if (!el) return; el.hidden = false; document.documentElement.style.overflow = "hidden"; };
-  const closeModal = el => { if (!el) return; el.hidden = true; document.documentElement.style.overflow = ""; };
-
-  if (APP_CONFIG.mode === "call") {
-    $$("[data-app-only]").forEach(el => { el.hidden = true; });
-    $$("[data-app]").forEach(a => {
-      a.removeAttribute("target");
-      a.setAttribute("href", "#branches");
-      a.addEventListener("click", e => { e.preventDefault(); openModal(callModal); });
-    });
-  } else {
-    $$("[data-app]").forEach(a => {
-      a.setAttribute("href", APP_CONFIG.url);
-      a.setAttribute("target", "_blank");
-      a.setAttribute("rel", "noopener");
-    });
-  }
-  if (callModal) {
-    callModal.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(callModal); });
-  }
-
-  /* --------------------------------------------------------------------------
-     2. Lenis Smooth Scroll + GSAP Setup (with graceful native fallback)
-     -------------------------------------------------------------------------- */
-  let lenis = null;
-  const hasGSAP = typeof window.gsap !== "undefined";
-  if (hasGSAP && typeof window.ScrollTrigger !== "undefined") {
-    gsap.registerPlugin(ScrollTrigger);
-    if (typeof window.MotionPathPlugin !== "undefined") gsap.registerPlugin(MotionPathPlugin);
-  }
-  if (!reducedMotion && typeof window.Lenis !== "undefined") {
-    lenis = new Lenis({ duration: 1.05, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-    if (hasGSAP && typeof window.ScrollTrigger !== "undefined") {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add(t => lenis.raf(t * 1000));
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-    }
-  }
-
-  /* Smooth anchor links */
-  document.addEventListener("click", e => {
-    const a = e.target.closest("[data-go]");
-    if (!a) return;
-    e.preventDefault();
-    const id = a.dataset.go;
-    const target = id === "top" ? null : $("#" + id);
-    const top = target ? target.getBoundingClientRect().top + scrollY - 68 : 0;
-    if (lenis) lenis.scrollTo(top, { duration: 1.0 });
-    else scrollTo({ top, behavior: "smooth" });
-  });
-
-  /* --------------------------------------------------------------------------
-     3. Mobile Navigation Drawer
-     -------------------------------------------------------------------------- */
-  const nav = $("#main-nav"), navTog = $(".nav-tog", nav);
-  const closeNav = () => { nav.classList.remove("menu-open"); navTog.setAttribute("aria-expanded", "false"); };
-  if (nav && navTog) {
-    navTog.addEventListener("click", e => {
-      e.stopPropagation();
-      const open = !nav.classList.contains("menu-open");
-      nav.classList.toggle("menu-open", open);
-      navTog.setAttribute("aria-expanded", String(open));
-    });
-    $$(".nav-links a", nav).forEach(a => a.addEventListener("click", closeNav));
-    document.addEventListener("click", e => { if (!nav.contains(e.target)) closeNav(); });
-  }
-
-  /* --------------------------------------------------------------------------
-     4. Hero Spotlight + Mouse-Driven 2.5D Car Perspective Stage
-     -------------------------------------------------------------------------- */
-  const hero = $(".hero");
-  if (hero && matchMedia("(hover:hover)").matches) {
-    hero.addEventListener("mousemove", e => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
-      hero.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
-    });
-  }
-
-  const ZONES = [
-    {
-      k: "ZONE 01 · FRONT IMPACT",
-      t: "الواجهة الأمامية والكبوت",
-      d: "أكتر منطقة معرضة للزلط والخدوش على الطرق السريعة. فيلم الـPPF من HEXIS أو FlexiShield أو Shiny Garage بيمتص الضربات ويحافظ على دهان العربية كأنها لسه طالعة من المعرض.",
-      tags: ["PPF · HEXIS / FlexiShield / Shiny Garage", "ضمان 10 سنين", "التسليم 3–4 أيام"]
-    },
-    {
-      k: "ZONE 02 · WINDSHIELD & CABIN",
-      t: "الزجاج الأمامي والمقصورة",
-      d: "حماية الزجاج بـGlass Guard ضد الزلط والخدوش، مع عزل حراري 3M أمريكي بضمان 10 سنين وعناية داخلية تفصيلية Mini Care للجلد والتابلوه.",
-      tags: ["عزل 3M + Glass Guard", "Mini Care داخلي", "ضمان 10 سنين للعزل"]
-    },
-    {
-      k: "ZONE 03 · DOORS & FENDERS",
-      t: "الأبواب والجوانب والرفارف",
-      d: "حماية كاملة من خدوش الركن والاحتكاك اليومي بفيلم PPF، أو باقة Car Care وتلميع شامل بيرجّع عمق اللون ولمعته.",
-      tags: ["PPF كامل أو Car Care", "تلميع واستعادة اللمعة", "متابعة 7 و14 يوم وكل 6 شهور"]
-    },
-    {
-      k: "ZONE 04 · RIMS & CALIPERS",
-      t: "الجنوط والكاليبر",
-      d: "دهان جنوط Piano Black أو رمادي، إصلاح CNC احترافي للجنوط، وتغيير لون الكاليبر بخامة 3M أمريكي بـ4 ألوان رياضية.",
-      tags: ["كاليبر 3M · دهان · CNC", "الكاليبر 6–8 ساعات", "دهان الجنوط 3–4 أيام"]
-    },
-    {
-      k: "ZONE 05 · REAR & BODYWORK",
-      t: "الخلفية والسمكرة والدهان",
-      d: "تغطية PPF خلفية كاملة، أو إصلاح الخبطات ودهان بمطابقة دقيقة للون المصنع مع تشطيب احترافي قبل التسليم.",
-      tags: ["حماية خلفية / سمكرة ودهان", "مطابقة لون المصنع", "اختار فرعك وقت الحجز"]
-    }
-  ];
-
-  const carVp = $("#car3d-vp"), carPlane = $("#car3d-plane"), zHud = $("#zhud");
-  let curZ = 0;
-  const setZone = i => {
-    const z = ZONES[i]; if (!z || i === curZ) return;
-    curZ = i;
-    $$("[data-z]").forEach(el => el.classList.toggle("on", +el.dataset.z === i));
-    $$("[data-zbtn]").forEach(el => el.classList.toggle("on", +el.dataset.zbtn === i));
-    $("#zk").textContent = z.k;
-    $("#zt").textContent = z.t;
-    $("#zd").textContent = z.d;
-    $("#ztags").innerHTML = z.tags.map(t => `<span>${t}</span>`).join("");
-    if (zHud) { zHud.classList.remove("flash"); void zHud.offsetWidth; zHud.classList.add("flash"); }
-  };
-  $$("[data-z],[data-zbtn]").forEach(el => {
-    const idx = +(el.dataset.z ?? el.dataset.zbtn);
-    el.addEventListener("click", () => setZone(idx));
-    el.addEventListener("mouseenter", () => { if (innerWidth > 960) setZone(idx); });
-  });
-
-  /* 2.5D / Flat view switcher */
-  $$("[data-view]").forEach(btn => btn.addEventListener("click", () => {
-    const isFlat = btn.dataset.view === "flat";
-    carVp.classList.toggle("flat", isFlat);
-    $$("[data-view]").forEach(b => b.classList.toggle("on", b === btn));
-  }));
-
-  /* Live subtle mouse-parallax depth on the 2.5D car */
-  if (carVp && carPlane && !reducedMotion && matchMedia("(hover:hover)").matches) {
-    carVp.addEventListener("mousemove", e => {
-      if (carVp.classList.contains("flat")) return;
-      const r = carVp.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - .5;
-      const ny = (e.clientY - r.top) / r.height - .5;
-      carPlane.style.setProperty("--rx", (nx * 10).toFixed(2) + "deg");
-      carPlane.style.setProperty("--ry", (-ny * 7).toFixed(2) + "deg");
-    });
-    carVp.addEventListener("mouseleave", () => {
-      carPlane.style.setProperty("--rx", "0deg");
-      carPlane.style.setProperty("--ry", "0deg");
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-     5. Reveals & Count-Up Numbers (with comma formatting)
-     -------------------------------------------------------------------------- */
-  const formatNum = (val, comma) => {
-    const n = Math.round(val);
-    return comma ? n.toLocaleString("en-US") : String(n);
-  };
-  const countUp = el => {
-    if (el.dataset.done) return;
-    el.dataset.done = "1";
-    const to = +el.dataset.count, comma = el.dataset.comma === "1";
-    if (reducedMotion) { el.textContent = formatNum(to, comma); return; }
-    const t0 = performance.now(), dur = 1500;
-    const step = t => {
-      const p = Math.min(1, (t - t0) / dur);
-      const ease = 1 - Math.pow(1 - p, 3);
-      el.textContent = formatNum(to * ease, comma);
-      if (p < 1) requestAnimationFrame(step);
+// Set the business-owned Measurement ID and Pixel ID when supplied.
+const measurement = { ga4: "", metaPixel: "" };
+function loadScript(url) {
+  const script = document.createElement("script");
+  script.src = url;
+  script.async = true;
+  document.head.append(script);
+}
+window.dataLayer = window.dataLayer || [];
+if (measurement.ga4) {
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date());
+  window.gtag("config", measurement.ga4);
+  loadScript("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurement.ga4));
+}
+if (measurement.metaPixel) {
+  if (!window.fbq) {
+    const pixel = function () {
+      if (pixel.callMethod) pixel.callMethod.apply(pixel, arguments);
+      else pixel.queue.push(arguments);
     };
-    requestAnimationFrame(step);
-  };
-
-  $$("[data-d]").forEach(el => { el.style.transitionDelay = el.dataset.d + "ms"; });
-  const reveal = el => {
-    el.classList.add("in");
-    $$("[data-count]", el).forEach(countUp);
-  };
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting || e.target.classList.contains("in")) return;
-    reveal(e.target);
-    io.unobserve(e.target);
-  }), { threshold: .08, rootMargin: "0px 0px -4% 0px" });
-  let pending = $$("[data-r]");
-  pending.forEach(el => io.observe(el));
-
-  /* --------------------------------------------------------------------------
-     6. Redesigned Grand-Prix Circuit Animation (Car driving + 4 clickable Pit Gates)
-     -------------------------------------------------------------------------- */
-  const lapSvg = $("#lap-svg"), lapTrace = $("#lap-trace"), lapCar = $("#lap-car");
-  const lapWps = $$(".wp", lapSvg), lapSecs = $$(".lap-sec"), lapLbl = $("#lap-cur-lbl"), bayGlow = $("#bay-glow");
-  const WP_FRACS = [0.05, 0.24, 0.55, 0.74];
-  const STAGE_NAMES = ["01 · اختار واحجز", "02 · تجهيز العربية", "03 · التنفيذ بدقة", "04 · مراجعة وتسليم"];
-  let lapTotal = 0, manualLock = false, manualProgress = { p: 0.05 };
-
-  const renderLapAt = p => {
-    if (!lapTrace || !lapCar || !lapTotal) return;
-    const cp = clamp(p, 0, 1);
-    lapTrace.style.strokeDashoffset = (1 - cp).toFixed(4);
-    const d = cp * lapTotal;
-    const pt = lapTrace.getPointAtLength(d);
-    const pt2 = lapTrace.getPointAtLength((d + 4) % lapTotal);
-    const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI);
-    lapCar.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
-
-    const activeIdx = cp < WP_FRACS[1] - .03 ? 0 : cp < WP_FRACS[2] - .04 ? 1 : cp < WP_FRACS[3] - .04 ? 2 : 3;
-    lapWps.forEach((w, i) => w.classList.toggle("hit", cp >= WP_FRACS[i] - .02 || i === 0));
-    lapSecs.forEach((s, i) => {
-      s.classList.toggle("hit", i <= activeIdx);
-      s.classList.toggle("cur", i === activeIdx);
-    });
-    if (lapLbl) lapLbl.textContent = STAGE_NAMES[activeIdx];
-    if (bayGlow) bayGlow.style.opacity = (0.45 + cp * 0.55).toFixed(2);
-  };
-
-  if (lapTrace && lapWps.length) {
-    lapTotal = lapTrace.getTotalLength();
-    lapTrace.style.strokeDasharray = "1";
-    lapTrace.style.strokeDashoffset = "0.95";
-    /* Auto-snap all 4 Pit Gates dead-center onto the exact track geometry */
-    lapWps.forEach((wp, i) => {
-      const pt = lapTrace.getPointAtLength(lapTotal * WP_FRACS[i]);
-      wp.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
-    });
-    renderLapAt(WP_FRACS[0]);
-
-    /* Click any sector card or pit gate to drive the car smoothly right there! */
-    const jumpStage = idx => {
-      const targetP = WP_FRACS[idx];
-      manualLock = true;
-      if (hasGSAP) {
-        gsap.to(manualProgress, {
-          p: targetP, duration: .9, ease: "power2.inOut",
-          onUpdate: () => renderLapAt(manualProgress.p)
-        });
-      } else {
-        manualProgress.p = targetP;
-        renderLapAt(targetP);
-      }
-    };
-    lapSecs.forEach((s, i) => s.addEventListener("click", () => jumpStage(i)));
-    lapWps.forEach((w, i) => w.addEventListener("click", () => jumpStage(i)));
+    pixel.queue = [];
+    pixel.push = pixel;
+    pixel.loaded = true;
+    pixel.version = "2.0";
+    window.fbq = window._fbq = pixel;
+    loadScript("https://connect.facebook.net/en_US/fbevents.js");
   }
+  window.fbq("init", measurement.metaPixel);
+  window.fbq("track", "PageView");
+}
 
-  /* --------------------------------------------------------------------------
-     7. Interactive 3-Step Booking Phone
-     -------------------------------------------------------------------------- */
-  (() => {
-    const ap = $("[data-ap]"); if (!ap) return;
-    const steps = $$(".ap-steps li", ap), scs = $$(".ap-sc", ap), dots = $$(".ap-dots i", ap), fls = $$(".ap-fl", ap), cta = $(".ap-cta", ap);
-    let cur = 0, paused = false, timer;
-    const show = idx => {
-      cur = (idx + 3) % 3;
-      steps.forEach((el, i) => { el.classList.remove("on"); if (i === cur) { void el.offsetWidth; el.classList.add("on"); } });
-      scs.forEach((s, i) => s.classList.toggle("on", i === cur));
-      dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.classList.toggle("done", i < cur); });
-      fls.forEach((f, i) => f.classList.toggle("on", i === cur));
-      if (cta) cta.textContent = cur === 2 ? "تأكيد الحجز" : "كمّل";
-    };
-    const sched = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(cur + 1); sched(); }, 3400); };
-    steps.forEach((el, i) => {
-      const go = () => { show(i); sched(); };
-      el.addEventListener("click", go);
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-    });
-    ap.addEventListener("mouseenter", () => { paused = true; ap.classList.add("paused"); clearTimeout(timer); });
-    ap.addEventListener("mouseleave", () => { paused = false; ap.classList.remove("paused"); sched(); });
-    show(0); sched();
-  })();
-
-  /* --------------------------------------------------------------------------
-     8. Before / After Slider
-     -------------------------------------------------------------------------- */
-  const ba = $(".ba"), baInp = ba && $("input", ba);
-  if (ba && baInp) {
-    baInp.addEventListener("input", () => ba.style.setProperty("--p", baInp.value + "%"));
-    baInp.addEventListener("pointerdown", () => { ba.dataset.touched = "1"; });
-    if (!reducedMotion) {
-      const baIO = new IntersectionObserver(es => es.forEach(e => {
-        if (!e.isIntersecting) return; baIO.unobserve(ba);
-        const t0 = performance.now(), K = [50, 82, 20, 50];
-        const st = t => {
-          if (ba.dataset.touched) return;
-          const p = Math.min(1, (t - t0) / 2300), sg = Math.min(2, Math.floor(p * 3)), lp = p * 3 - sg;
-          const ez = lp < .5 ? 2 * lp * lp : 1 - Math.pow(-2 * lp + 2, 2) / 2;
-          const v = K[sg] + (K[sg + 1] - K[sg]) * ez;
-          ba.style.setProperty("--p", v.toFixed(1) + "%"); baInp.value = v;
-          if (p < 1) requestAnimationFrame(st);
-        };
-        setTimeout(() => requestAnimationFrame(st), 380);
-      }), { threshold: .45 });
-      baIO.observe(ba);
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-     9. Real Projects Lightbox
-     -------------------------------------------------------------------------- */
-  const PROJECTS = [
-    { t: "حماية الدهان والزجاج وعزل حراري", imgs: ["assets/photos/tiguan.webp", "assets/photos/tiguanBack.webp"] },
-    { t: "حماية كاملة للدهان بلمعة عميقة", imgs: ["assets/photos/cupraFront.webp", "assets/photos/cupraRear.webp", "assets/photos/cupraDetail.webp", "assets/photos/cupraXpel.webp"] },
-    { t: "فيلم حماية مطفي (Matte PPF)", imgs: ["assets/photos/tucson.webp", "assets/photos/tucsonDetail.webp"] }
-  ];
-  const lb = $("#lb");
-  let lbW = 0, lbI = 0, lbX = 0;
-  const lbShow = () => {
-    const w = PROJECTS[lbW], img = $("img", lb);
-    img.src = w.imgs[lbI]; img.alt = `${w.t} — صورة ${lbI + 1}`;
-    $(".lb-cap", lb).textContent = w.t;
-    $(".lb-t", lb).textContent = `${lbI + 1} من ${w.imgs.length}`;
-  };
-  const lbStep = d => { const n = PROJECTS[lbW].imgs.length; lbI = (lbI + d + n) % n; lbShow(); };
-  document.addEventListener("click", e => {
-    const g = e.target.closest("[data-gal]");
-    if (g) { lbW = +g.dataset.gal; lbI = 0; lbShow(); openModal(lb); }
-  });
-  if (lb) {
-    lb.addEventListener("click", e => {
-      const b = e.target.closest("[data-lb]");
-      if (b) return lbStep(+b.dataset.lb);
-      if (e.target.closest("[data-close]")) closeModal(lb);
-    });
-    lb.addEventListener("touchstart", e => { lbX = e.touches[0].clientX; }, { passive: true });
-    lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - lbX; if (Math.abs(dx) > 50) lbStep(dx > 0 ? 1 : -1); });
-  }
-
-  /* --------------------------------------------------------------------------
-     10. FAQ Accordion + WhatsApp Form + Magnetic Buttons
-     -------------------------------------------------------------------------- */
-  $$(".faq-q").forEach(b => b.addEventListener("click", () => {
-    const item = b.parentElement, open = !item.classList.contains("open");
-    item.classList.toggle("open", open);
-    b.setAttribute("aria-expanded", String(open));
-  }));
-
-  const waForm = $("#wa-form");
-  if (waForm) {
-    waForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const f = e.currentTarget, m = f.model.value.trim(), y = f.year.value.trim(), err = $(".fm-err", f);
-      f.model.removeAttribute("aria-invalid"); f.year.removeAttribute("aria-invalid"); err.textContent = "";
-      if (!m) { err.textContent = "اكتب ماركة وموديل عربيتك"; f.model.setAttribute("aria-invalid", "true"); f.model.focus(); return; }
-      const yn = y.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-      if (y && !(/^\d{4}$/.test(yn) && +yn >= 1980 && +yn <= new Date().getFullYear() + 1)) {
-        err.textContent = "اكتب السنة بأربع أرقام، زي 2025"; f.year.setAttribute("aria-invalid", "true"); f.year.focus(); return;
-      }
-      const svc = f.svc.value.includes("مش متأكد") ? "محتار أختار أنهي خدمة مناسبة لعربيتي." : `حابب أعرف اختيارات ${f.svc.value} المتاحة لعربيتي.`;
-      const msg = `السلام عليكم، عربيتي ${m}${yn ? " موديل " + yn : ""}.\n${svc}\nالفرع الأقرب ليا: ${f.br.value}.`;
-      window.open(`https://wa.me/${APP_CONFIG.waMain}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-      err.innerHTML = `<span class="fm-ok">فتحنا واتساب في صفحة جديدة. <button type="button">انسخ الرسالة</button></span>`;
-      $("button", err).onclick = ev => { if (navigator.clipboard) navigator.clipboard.writeText(msg).then(() => { ev.target.textContent = "اتنسخت الرسالة"; }); };
-    });
-  }
-
-  if (!reducedMotion && matchMedia("(hover:hover)").matches) {
-    $$("[data-mag]").forEach(b => {
-      b.addEventListener("mousemove", e => {
-        const r = b.getBoundingClientRect();
-        b.style.translate = `${((e.clientX - r.left - r.width / 2) * .22).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * .28).toFixed(1)}px`;
-      });
-      b.addEventListener("mouseleave", () => { b.style.translate = ""; });
-    });
-  }
-
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      if (lb && !lb.hidden) closeModal(lb);
-      if (callModal && !callModal.hidden) closeModal(callModal);
-      closeNav();
-    }
-    if (lb && !lb.hidden && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-      lbStep(e.key === "ArrowLeft" ? 1 : -1);
-    }
-  });
-
-  /* --------------------------------------------------------------------------
-     11. Unified 60-FPS Scroll Engine (Pinned Services + Bento Zoom + Circuit + Progress)
-     -------------------------------------------------------------------------- */
-  const hs = $$("[data-hs]");
-  const sizeHs = () => hs.forEach(c => {
-    const t = $(".hs-track", c);
-    c._d = Math.max(0, t.offsetWidth - innerWidth);
-    c.style.height = (c._d + innerHeight) + "px";
-  });
-  sizeHs();
-
-  const prog = $("#prog"), mbar = $("#mbar"), zm = $$("[data-zoom]"), hx = $$("[data-hx]"), skEls = $$("[data-skew]");
-  let tick = false, lastY = scrollY, sk = 0, skT = 0, skRun = false;
-
-  const skLoop = () => {
-    sk += (skT - sk) * .15; skT *= .88;
-    skEls.forEach(e => { e.style.transform = `skewX(${sk.toFixed(2)}deg)`; });
-    if (Math.abs(sk) > .03 || Math.abs(skT) > .03) requestAnimationFrame(skLoop);
-    else { skRun = false; skEls.forEach(e => { e.style.transform = ""; }); }
-  };
-
-  const upd = () => {
-    tick = false;
-    const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
-    if (prog) prog.style.setProperty("--p", max > 0 ? y / max : 0);
-    if (nav) nav.classList.toggle("sc", y > 48);
-    if (mbar) {
-      const bk = $("#book"), br = bk && bk.getBoundingClientRect();
-      mbar.classList.toggle("on", y > vh * .82 && !(br && br.top < vh && br.bottom > 0));
-    }
-    if (pending.length) pending = pending.filter(el => {
-      if (el.classList.contains("in")) return false;
-      if (el.getBoundingClientRect().top < vh * .94) { reveal(el); io.unobserve(el); return false; }
-      return true;
-    });
-
-    if (!reducedMotion) {
-      hx.forEach(el => {
-        const r = el.parentElement.getBoundingClientRect();
-        if (r.bottom < -60 || r.top > vh + 60) return;
-        el.style.transform = `translate3d(${((r.top + r.height / 2 - vh / 2) * +el.dataset.hx).toFixed(1)}px,0,0)`;
-      });
-    }
-
-    hs.forEach(c => {
-      const r = c.getBoundingClientRect(), m = c.offsetHeight - vh, p = m > 0 ? clamp(-r.top / m, 0, 1) : 0;
-      $(".hs-track", c).style.transform = `translate3d(${(p * c._d).toFixed(1)}px,0,0)`;
-      const bar = $(".hs-bar i", c); if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
-    });
-
-    zm.forEach(el => {
-      const r = el.getBoundingClientRect(), m = el.offsetHeight - vh;
-      el.style.setProperty("--z", m > 0 ? clamp(-r.top / (m * .75), 0, 1).toFixed(4) : 1);
-    });
-
-    /* Scroll-linked GT car driving around the circuit (unless user manually clicked a stage while standing still) */
-    if (lapSvg && lapTotal) {
-      if (Math.abs(y - lastY) > 6) manualLock = false;
-      if (!manualLock) {
-        const r = lapSvg.getBoundingClientRect();
-        const p = clamp((vh * .86 - r.top) / (vh * .78), 0.04, 0.96);
-        manualProgress.p = p;
-        renderLapAt(p);
-      }
-    }
-
-    if (!reducedMotion && skEls.length) {
-      skT = clamp((y - lastY) * .24, -10, 10);
-      if (!skRun && Math.abs(skT) > .05) { skRun = true; requestAnimationFrame(skLoop); }
-    }
-    lastY = y;
-  };
-
-  const req = () => { if (!tick) { tick = true; requestAnimationFrame(upd); } };
-  addEventListener("scroll", req, { passive: true });
-  addEventListener("resize", () => { sizeHs(); req(); });
-  upd();
-})();
+let selectedBranch;
+const chooser = document.querySelector("dialog");
+const sticky = document.querySelector(".sticky");
+const cards = document.querySelectorAll(".card");
+function selectBranch(id) {
+  selectedBranch = id;
+  cards.forEach(card => card.classList.toggle("selected", card.id === id));
+}
+function track(link) {
+  const { event, branch, service, placement, group } = link.dataset;
+  const params = group ? { service_group: group } : { branch };
+  if (service) Object.assign(params, { service_name: service, placement });
+  if (typeof window.gtag === "function") window.gtag("event", event, params);
+  else window.dataLayer.push({ event, ...params });
+  if (typeof window.fbq === "function") window.fbq("trackCustom", event, params);
+}
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[data-event]");
+  if (!link) return;
+  track(link);
+  if (link.dataset.branch) selectBranch(link.dataset.branch);
+  if (chooser.open && chooser.contains(link)) chooser.close();
+});
+sticky.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const mode = button.dataset.action;
+  chooser.dataset.mode = mode;
+  if (selectedBranch) {
+    const type = mode === "phone" ? "phone_click" : "whatsapp_click";
+    chooser.querySelector('a[data-branch="' + selectedBranch + '"][data-event="' + type + '"]').click();
+  } else chooser.showModal();
+});
+const directCard = Array.from(cards).find(card => "#" + card.id === location.hash);
+if (directCard) selectBranch(directCard.id);
+new IntersectionObserver(([entry]) => {
+  sticky.hidden = entry.isIntersecting || entry.boundingClientRect.bottom > 0;
+}).observe(document.querySelector(".hero"));
