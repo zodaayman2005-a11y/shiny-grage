@@ -267,28 +267,40 @@
   /* --------------------------------------------------------------------------
      7. Interactive 3-Step Booking Phone
      -------------------------------------------------------------------------- */
-  (() => {
-    const ap = $("[data-ap]"); if (!ap) return;
-    const steps = $$(".ap-steps li", ap), scs = $$(".ap-sc", ap), dots = $$(".ap-dots i", ap), fls = $$(".ap-fl", ap), cta = $(".ap-cta", ap);
-    let cur = 0, paused = false, timer;
-    const show = idx => {
-      cur = (idx + 3) % 3;
-      steps.forEach((el, i) => { el.classList.remove("on"); if (i === cur) { void el.offsetWidth; el.classList.add("on"); } });
-      scs.forEach((s, i) => s.classList.toggle("on", i === cur));
-      dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.classList.toggle("done", i < cur); });
-      fls.forEach((f, i) => f.classList.toggle("on", i === cur));
-      if (cta) cta.textContent = cur === 2 ? "تأكيد الحجز" : "كمّل";
-    };
-    const sched = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(cur + 1); sched(); }, 3400); };
-    steps.forEach((el, i) => {
-      const go = () => { show(i); sched(); };
-      el.addEventListener("click", go);
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  const appPreview = $("[data-ap]");
+  if (appPreview) {
+    const steps = $$("[data-ap-step]", appPreview);
+    const panels = $$(".ap-sc", appPreview);
+    const segments = $$(".ap-dots i", appPreview);
+    const counter = $(".ap-counter", appPreview);
+    const next = $(".ap-next", appPreview);
+    const book = $(".ap-book", appPreview);
+    const numbers = new Intl.NumberFormat("ar-EG");
+    let current = 0;
+
+    function showStep(index) {
+      current = index;
+      steps.forEach((step, i) => {
+        const selected = i === index;
+        step.classList.toggle("on", selected);
+        step.setAttribute("aria-pressed", String(selected));
+        panels[i].hidden = !selected;
+        panels[i].classList.toggle("on", selected);
+        segments[i].classList.toggle("on", i <= index);
+      });
+      counter.textContent = numbers.format(index + 1) + " / " + numbers.format(steps.length);
+      const last = index === steps.length - 1;
+      next.hidden = last;
+      book.hidden = !last;
+      if (!last) next.firstChild.textContent = steps[index + 1].querySelector("b").textContent + " ";
+    }
+
+    steps.forEach((step, i) => step.addEventListener("click", () => showStep(i)));
+    next.addEventListener("click", () => {
+      showStep(current + 1);
+      if (next.hidden) book.focus({ preventScroll: true });
     });
-    ap.addEventListener("mouseenter", () => { paused = true; ap.classList.add("paused"); clearTimeout(timer); });
-    ap.addEventListener("mouseleave", () => { paused = false; ap.classList.remove("paused"); sched(); });
-    show(0); sched();
-  })();
+  }
 
   /* --------------------------------------------------------------------------
      8. Before / After Slider
@@ -476,14 +488,20 @@
     else { skRun = false; skEls.forEach(e => { e.style.transform = ""; }); }
   };
 
+  const bookingSurfaces = $$("#book, #app-preview");
   const upd = () => {
     tick = false;
     const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
     if (prog) prog.style.setProperty("--p", max > 0 ? y / max : 0);
     if (nav) nav.classList.toggle("sc", y > 48);
     if (mbar) {
-      const bk = $("#book"), br = bk && bk.getBoundingClientRect();
-      mbar.classList.toggle("on", y > vh * .82 && !(br && br.top < vh && br.bottom > 0));
+      const bookingVisible = bookingSurfaces.some(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.height > 0 && rect.top < vh && rect.bottom > 0;
+      });
+      const showBar = y > vh * .82 && !bookingVisible;
+      mbar.classList.toggle("on", showBar);
+      mbar.inert = !showBar;
     }
     if (pending.length) pending = pending.filter(el => {
       if (el.classList.contains("in")) return false;

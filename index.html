@@ -789,18 +789,18 @@
       <div class="ap-wrap ap" data-ap>
         <div class="sec-h">
           <div>
-            <p class="sec-k ltr" data-r>BOOK ONLINE</p>
+            <p class="sec-k" data-r>تطبيق شايني جراج</p>
             <h2 data-r>احجز في <em>3 خطوات</em></h2>
           </div>
         </div>
         <div class="ap-main">
-          <div data-r>
+          <div class="ap-controls">
             <p class="ap-lead">اختار الخدمة اللي عربيتك محتاجاها، وبعدها اختار الفرع الأقرب ليك والميعاد المتاح، وأكّد حجزك من موبايلك في أقل من دقيقة.</p>
-            <ol class="ap-steps">
-              <li class="on" data-ap-step="0" role="button" tabindex="0"><i class="ltr">01</i><div><b>اختار الخدمة</b><span>حماية PPF، عزل 3M، Glass Guard، Mini Care أو Car Care.</span></div></li>
-              <li data-ap-step="1" role="button" tabindex="0"><i class="ltr">02</i><div><b>اختار الفرع والميعاد</b><span>تختار فرع توريل الجديدة أو حي الجامعة والميعاد المتاح.</span></div></li>
-              <li data-ap-step="2" role="button" tabindex="0"><i class="ltr">03</i><div><b>راجع وأكّد</b><span>هيوصلك تأكيد الحجز، وتتابع حالة عربيتك لايف من حسابك.</span></div></li>
-            </ol>
+            <div class="ap-steps" role="group" aria-label="اختار خطوة لمعاينتها">
+              <button type="button" class="on" data-ap-step="0" aria-pressed="true" aria-controls="app-service"><i>01</i><span><b>اختار الخدمة</b><small>الحماية والعزل أو العناية بعربيتك.</small></span></button>
+              <button type="button" data-ap-step="1" aria-pressed="false" aria-controls="app-appointment"><i>02</i><span><b>الفرع والميعاد</b><small>اختار الفرع المناسب واليوم المتاح.</small></span></button>
+              <button type="button" data-ap-step="2" aria-pressed="false" aria-controls="app-review"><i>03</i><span><b>راجع وأكّد</b><small>راجع التفاصيل وكمّل حجزك في التطبيق.</small></span></button>
+            </div>
             <div class="ap-btns">
               <a class="r-btn" href="https://book.shinygarageppf.com" target="_blank" rel="noopener" data-app="booking" data-mag>
                 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>احجز خدمة دلوقتي</span>
@@ -809,20 +809,61 @@
             </div>
           </div>
 
-          <div class="ap-stage" aria-hidden="true">
-            <span class="ap-glow"></span>
-            <div class="ap-phone"><div class="ap-scr">
-              <div class="ap-sb ltr"><b>9:41</b><span><i></i><i></i><i></i></span></div>
-              <div class="ap-top"><img src="assets/logo-light.webp" alt=""><div><b>احجز خدمة</b><small>شايني جراج · المنصورة</small></div></div>
-              <div class="ap-dots"><i class="on"></i><i></i><i></i></div>
-              <div class="ap-sc on"><b>اختار الخدمة</b><div class="ap-grid"><span class="ap-card on"><img src="assets/photos/cupraFront.webp" alt=""><em>حماية الدهان PPF</em><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 12.5l4 4 8-8"/></svg></u></span><span class="ap-card"><img src="assets/photos/cupraDetail.webp" alt=""><em>حماية الزجاج</em></span><span class="ap-card"><img src="assets/photos/tiguan.webp" alt=""><em>عزل حراري 3M</em></span><span class="ap-card"><img src="assets/photos/redHood.webp" alt=""><em>Mini &amp; Car Care</em></span></div></div>
-              <div class="ap-sc"><b>الفرع والميعاد</b><span class="ap-br on"><i></i><span><strong>فرع توريل الجديدة</strong><small>يوميًا ما عدا الجمعة</small></span></span><span class="ap-br"><i></i><span><strong>فرع حي الجامعة</strong><small>يوميًا ما عدا الجمعة</small></span></span><div class="ap-days"><span><small>سبت</small><b class="ltr">1</b></span><span class="on"><small>حد</small><b class="ltr">2</b></span><span><small>اتنين</small><b class="ltr">3</b></span><span><small>تلات</small><b class="ltr">4</b></span><span><small>أربع</small><b class="ltr">5</b></span></div></div>
-              <div class="ap-sc"><b>راجع وأكّد</b><div class="ap-sum"><img src="assets/photos/cupraFront.webp" alt=""><div><strong>حماية الدهان PPF</strong><small>HEXIS · FlexiShield</small></div></div><ul><li><span>الضمان</span><em>10 سنين</em></li><li><span>التسليم</span><em>3–4 أيام</em></li></ul><div class="ap-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg><span>اتأكد طلب الحجز</span></div></div>
-              <span class="ap-cta">كمّل</span>
-            </div></div>
-            <span class="ap-fl f1 on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 3v6c0 4.6-3.4 8.4-8 9-4.6-.6-8-4.4-8-9V6z"/><path d="M8.5 12l2.4 2.4L15.5 9.8"/></svg><span>ضمان 10 سنين</span></span>
-            <span class="ap-fl f2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>اختار فرعك</span></span>
-            <span class="ap-fl f3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg><span>اتأكد الحجز</span></span>
+          <div class="ap-stage" id="app-preview">
+            <div class="ap-phone" role="group" aria-label="معاينة خطوات الحجز">
+              <div class="ap-glass">
+                <div class="ap-cover">
+                  <img class="ap-cover-photo" src="assets/photos/cupraFront.webp" alt="" loading="lazy" width="1440" height="1800">
+                  <div class="ap-status" aria-hidden="true" dir="ltr">
+                    <span>9:41</span><i class="ap-lens"></i>
+                    <span class="ap-reception">▂▄▆ <i></i></span>
+                  </div>
+                  <div class="ap-cover-title">
+                    <img src="assets/logo-light.webp" width="520" height="475" alt="شايني جراج" loading="lazy">
+                    <strong>حجز خدمة</strong>
+                  </div>
+                </div>
+                <div class="ap-screen-body">
+                  <div class="ap-screen-progress" aria-hidden="true">
+                    <span class="ap-counter">١ / ٣</span>
+                    <span class="ap-dots"><i class="on"></i><i></i><i></i></span>
+                  </div>
+                  <section class="ap-sc on" id="app-service" aria-labelledby="app-service-title">
+                    <h3 id="app-service-title">اختار الخدمة</h3>
+                    <ul class="ap-services">
+                      <li class="ap-selected"><img src="assets/photos/cupraDetail.webp" width="52" height="48" alt="" loading="lazy"><span>حماية الدهان <bdi>PPF</bdi></span><i aria-hidden="true">✓</i></li>
+                      <li><img src="assets/photos/tiguan.webp" width="52" height="48" alt="" loading="lazy"><span>عزل حراري <bdi>3M</bdi></span></li>
+                      <li><img src="assets/photos/redHood.webp" width="52" height="48" alt="" loading="lazy"><span>عناية وغسيل</span></li>
+                      <li><img src="assets/photos/mercFront.webp" width="52" height="48" alt="" loading="lazy"><span>حماية الزجاج</span></li>
+                    </ul>
+                  </section>
+                  <section class="ap-sc" id="app-appointment" aria-labelledby="app-appointment-title" hidden>
+                    <h3 id="app-appointment-title">الفرع والميعاد</h3>
+                    <ul class="ap-locations">
+                      <li class="ap-selected"><span><b>فرع توريل الجديدة</b><small>حماية البوية والعزل الحراري</small></span><i aria-hidden="true">✓</i></li>
+                      <li><span><b>فرع حي الجامعة</b><small>العناية والإصلاحات</small></span></li>
+                    </ul>
+                    <div class="ap-days" aria-label="مثال لاختيار اليوم">
+                      <span>السبت</span><strong>الأحد</strong><span>الاثنين</span>
+                    </div>
+                  </section>
+                  <section class="ap-sc" id="app-review" aria-labelledby="app-review-title" hidden>
+                    <h3 id="app-review-title">راجع تفاصيل حجزك</h3>
+                    <dl class="ap-receipt">
+                      <div><dt>الخدمة</dt><dd>حماية الدهان <bdi>PPF</bdi></dd></div>
+                      <div><dt>الفرع</dt><dd>توريل الجديدة</dd></div>
+                      <div><dt>اليوم</dt><dd>الأحد</dd></div>
+                    </dl>
+                    <p class="ap-receipt-note">افتح التطبيق لاختيار ميعاد متاح وتأكيد حجزك.</p>
+                  </section>
+                  <div class="ap-screen-actions">
+                    <button type="button" class="ap-next">الفرع والميعاد <span aria-hidden="true">←</span></button>
+                    <a class="ap-book" href="https://book.shinygarageppf.com" data-app="booking" target="_blank" rel="noopener" hidden>افتح تطبيق الحجز <span aria-hidden="true">↗</span></a>
+                  </div>
+                </div>
+                <span class="ap-home" aria-hidden="true"></span>
+              </div>
+            </div>
           </div>
         </div>
 
