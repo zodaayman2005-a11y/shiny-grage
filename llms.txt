@@ -1,6 +1,6 @@
 # Shiny Garage
 
-> Shiny Garage (شايني جراج) is a car protection and car care center in Mansoura, Egypt, with two branches: Toriel (paint protection film PPF, 3M heat insulation, Glass Guard) and Hay El Gamaa (car wash, car care and detailing, caliper color change, wheel painting and CNC repair, body and paint work). The full website is coming soon; customers book and ask about prices on WhatsApp.
+> Shiny Garage (شايني جراج) is a car protection and car care center in Mansoura, Egypt, with two branches: Toriel (paint protection film PPF, 3M heat insulation, Glass Guard) and Hay El Gamaa (car wash, car care and detailing, caliper color change, wheel painting and CNC repair, body and paint work). Customers can choose a branch by service, view the protection FAQ and portfolio, and contact the workshop on WhatsApp.
 
 مركز Shiny Garage لحماية وعناية السيارات في المنصورة، وليه فرعين: فرع توريل للحماية (أفلام حماية الطلاء PPF، عزل حراري 3M، Glass Guard)، وفرع حي الجامعة للعناية (غسيل، Car Care، تغيير لون الكاليبر، دهان وإصلاح الجنوط، سمكرة ودهان). الأسعار والحجز عن طريق الواتساب.
 
@@ -11,13 +11,14 @@
 
 ## Contact
 
-- [WhatsApp – Toriel branch](https://wa.me/201000085431)
-- [WhatsApp – Hay El Gamaa branch](https://wa.me/201103248800)
+- [WhatsApp – Toriel branch](https://wa.me/201000085431?text=%D9%85%D8%B3%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D8%8C%20%D8%AC%D8%A7%D9%8A%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1%20%D8%AD%D9%85%D8%A7%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A8%D9%88%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D8%B9%D8%B2%D9%84%20%D8%A7%D9%84%D8%AD%D8%B1%D8%A7%D8%B1%D9%8A%20%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%AA%D9%8A.%20%D8%A7%D9%84%D9%86%D9%88%D8%B9%20%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%AF%D9%8A%D9%84%3A%20)
+- [WhatsApp – Hay El Gamaa branch](https://wa.me/201103248800?text=%D9%85%D8%B3%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D8%8C%20%D8%AC%D8%A7%D9%8A%20%D9%85%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B3%D8%B9%D8%B1%20%D8%A7%D9%84%D8%B9%D9%86%D8%A7%D9%8A%D8%A9%20%D8%A8%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%D9%88%D8%A7%D9%84%D8%A5%D8%B5%D9%84%D8%A7%D8%AD%D8%A7%D8%AA%20%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%AA%D9%8A.%20%D8%A7%D9%84%D9%86%D9%88%D8%B9%20%D9%88%D8%A7%D9%84%D9%85%D9%88%D8%AF%D9%8A%D9%84%3A%20)
 - [Facebook](https://www.facebook.com/shinygarage1)
 - [Instagram](https://www.instagram.com/shinygarage1/)
+- [TikTok](https://www.tiktok.com/@shinygarage1)
 - Email: shinygarageeg@gmail.com
 
 ## Website
 
-- [Home](https://shinygarageppf.com/): branches, services and WhatsApp contact
+- [Home](https://shinygarageppf.com/): service selection, branch contacts, portfolio, protection FAQ and Google Maps reviews
 - [Sitemap](https://shinygarageppf.com/sitemap.xml)
