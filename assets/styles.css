@@ -219,7 +219,7 @@ svg{flex-shrink:0}
    ========================================================================== */
 .wl-band{background:var(--red);color:#fff;position:relative;overflow:hidden;border-block:2px solid #b81218}
 .wl-band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-60deg,transparent 0 32px,rgba(255,255,255,.085) 32px 64px);pointer-events:none}
-.wl-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr)}
+.wl-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr)}
 .wl-st{padding:clamp(30px,4vw,46px) 22px;text-align:center}
 .wl-st+.wl-st{border-right:1.5px solid rgba(255,255,255,.26)}
 .wl-st b{display:block;font:italic 900 clamp(54px,6.2vw,92px)/.95 "Saira";letter-spacing:-.02em;text-shadow:0 8px 24px rgba(0,0,0,.2)}
@@ -617,9 +617,6 @@ svg{flex-shrink:0}
   .hero-in,.zmap-shell,.dt,.ba-grid,.brs,.ask-grid{grid-template-columns:1fr}
   .hero-bg img{object-position:50% 56%}
   .hero-slash{display:none}
-  .wl-stats{grid-template-columns:1fr 1fr}
-  .wl-st:nth-child(3){border-right:0}
-  .wl-st:nth-child(n+3){border-top:1.5px solid rgba(255,255,255,.26)}
   .dt-tl ol{grid-template-columns:1fr 1fr}
   .dt-tl ol::before{display:none}
   .wk{grid-template-columns:1fr 1fr}
@@ -628,6 +625,8 @@ svg{flex-shrink:0}
   .cta::before{opacity:.32}
 }
 @media (max-width:600px){
+  .wl-stats{grid-template-columns:1fr 1fr}
+  .wl-st:last-child{grid-column:1/-1;border-right:0;border-top:1.5px solid rgba(255,255,255,.26)}
   .gauges,.lap-sectors,.ap-feats,.wk,.fm-row{grid-template-columns:1fr}
   .wk-img,.wk-feat .wk-img{aspect-ratio:4/4.2}
   .dt thead{display:none}
