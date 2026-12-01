@@ -1,23 +1,33 @@
 # Shiny Garage
 
-> Shiny Garage (شايني جراج) is a car protection and car care center in Mansoura, Egypt, with two branches: Toriel (paint protection film PPF, 3M heat insulation, Glass Guard) and Hay El Gamaa (car wash, car care and detailing, caliper color change, wheel painting and CNC repair, body and paint work). The full website is coming soon; customers book and ask about prices on WhatsApp.
+> Shiny Garage (شايني جراج) is a car protection and car care center in Mansoura, Egypt, with over 5 years of experience, more than 4,000 clients, and two branches (Toriel and Hay El Gamaa) open daily except Friday. Certified brands include HEXIS and FlexiShield paint protection films alongside Shiny Garage PPF and 3M thermal window films. Online booking is available at https://book.shinygarageppf.com (pricing is provided via the booking app or WhatsApp based on vehicle model and coverage).
 
-مركز Shiny Garage لحماية وعناية السيارات في المنصورة، وليه فرعين: فرع توريل للحماية (أفلام حماية الطلاء PPF، عزل حراري 3M، Glass Guard)، وفرع حي الجامعة للعناية (غسيل، Car Care، تغيير لون الكاليبر، دهان وإصلاح الجنوط، سمكرة ودهان). الأسعار والحجز عن طريق الواتساب.
+مركز شايني جراج (Shiny Garage) لحماية وعناية السيارات في المنصورة، بخبرة أكتر من 5 سنين وأكتر من 4,000 عميل، وفرعين في توريل الجديدة وحي الجامعة شغالين يوميًا ما عدا الجمعة. نقدم أفلام حماية الدهان PPF من HEXIS وFlexiShield وفيلم Shiny Garage بضمان 10 سنين، وعزل حراري 3M أمريكي بضمان 10 سنين، وحماية الزجاج Glass Guard، وباقات العناية Mini Care وCar Care والتلميع ودهان وإصلاح الجنوط CNC وتغيير لون الكاليبر 3M والسمكرة والدهان. الحجز أونلاين عبر https://book.shinygarageppf.com.
 
-## Branches
+## Services
 
-- [Toriel branch – Protection](https://www.google.com/maps/place/?q=place_id:ChIJh912GQCd9xQRwB3FKimALsA): Saad Zaghloul St., Al-Haramain Tower, Toriel, Mansoura. Phone and WhatsApp: +20 100 008 5431. Services: PPF paint protection film, 3M heat insulation, Glass Guard.
-- [Hay El Gamaa branch – Car care](https://www.google.com/maps/place/?q=place_id:ChIJGdU-d5Gd9xQRnKw5fYZSwGc): 45 El-Khalifa El-Maamoun St., off Ahmed Maher St., Hay El Gamaa, Mansoura. Phone and WhatsApp: +20 110 324 8800. Services: car wash, car care and detailing, caliper color change, wheel painting and CNC repair, body and paint work.
+- **Paint Protection Film (PPF)**: HEXIS, FlexiShield, and Shiny Garage films — 10-year warranty, 3–4 days delivery, free follow-up checks at 7 days, 14 days, and every 6 months.
+- **3M Thermal Window Film**: Genuine 3M American window film — 10-year warranty, approx. 1 day.
+- **Glass Guard**: Windshield and glass protection — 15,000 km or 6-month warranty, approx. 6 hours.
+- **Mini Care & Car Care**: Detailed interior cleaning, stain removal, leather/dashboard conditioning (Mini Care), full detailing (Car Care, 1–2 days), and paint polishing.
+- **Rims & Calipers**: 3M caliper color change (6–8 hours), rim painting in Piano Black or Grey (3–4 days), and CNC rim repair (5–10 days).
+- **Body & Paint**: Dent repair and factory-matched painting (duration determined after inspection).
 
-## Contact
+## Branches (Open Daily Except Friday)
 
-- [WhatsApp – Toriel branch](https://wa.me/201000085431)
-- [WhatsApp – Hay El Gamaa branch](https://wa.me/201103248800)
+- [Toriel Branch – Mansoura](https://www.google.com/maps/place/?q=place_id:ChIJh912GQCd9xQRwB3FKimALsA): Saad Zaghloul St., Al-Haramain Tower, Toriel El Gedida, Mansoura. Phone / WhatsApp: +20 100 008 5431.
+- [Hay El Gamaa Branch – Mansoura](https://www.google.com/maps/place/?q=place_id:ChIJGdU-d5Gd9xQRnKw5fYZSwGc): 45 El-Khalifa El-Maamoun St., off Ahmed Maher St., Hay El Gamaa, Mansoura. Phone / WhatsApp: +20 110 324 8800.
+
+## Booking & Contact
+
+- [Online Booking App](https://book.shinygarageppf.com)
+- [WhatsApp – Toriel Branch](https://wa.me/201000085431)
+- [WhatsApp – Hay El Gamaa Branch](https://wa.me/201103248800)
 - [Facebook](https://www.facebook.com/shinygarage1)
 - [Instagram](https://www.instagram.com/shinygarage1/)
 - Email: shinygarageeg@gmail.com
 
 ## Website
 
-- [Home](https://shinygarageppf.com/): branches, services and WhatsApp contact
+- [Home](https://shinygarageppf.com/): Services, interactive protection map, warranties, work gallery, online booking, FAQ, and Mansoura branches.
 - [Sitemap](https://shinygarageppf.com/sitemap.xml)
