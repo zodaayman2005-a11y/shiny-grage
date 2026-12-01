@@ -93,15 +93,6 @@
   /* --------------------------------------------------------------------------
      4. Hero Spotlight + Mouse-Driven 2.5D Car Perspective Stage
      -------------------------------------------------------------------------- */
-  const hero = $(".hero");
-  if (hero && matchMedia("(hover:hover)").matches) {
-    hero.addEventListener("mousemove", e => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
-      hero.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
-    });
-  }
-
   const ZONES = [
     {
       k: "ZONE 01 · FRONT IMPACT",
@@ -216,6 +207,7 @@
      6. Redesigned Grand-Prix Circuit Animation (Car driving + 4 clickable Pit Gates)
      -------------------------------------------------------------------------- */
   const lapSvg = $("#lap-svg"), lapTrace = $("#lap-trace"), lapCar = $("#lap-car");
+  const lapPath = $("#circuit-line");
   const lapWps = $$(".wp", lapSvg), lapSecs = $$(".lap-sec"), lapLbl = $("#lap-cur-lbl"), bayGlow = $("#bay-glow");
   const WP_FRACS = [0.05, 0.24, 0.55, 0.74];
   const STAGE_NAMES = ["01 · اختار واحجز", "02 · تجهيز العربية", "03 · التنفيذ بدقة", "04 · مراجعة وتسليم"];
@@ -224,10 +216,10 @@
   const renderLapAt = p => {
     if (!lapTrace || !lapCar || !lapTotal) return;
     const cp = clamp(p, 0, 1);
-    lapTrace.style.strokeDashoffset = (1 - cp).toFixed(4);
+    lapTrace.style.strokeDashoffset = (1 - cp) * lapTotal;
     const d = cp * lapTotal;
-    const pt = lapTrace.getPointAtLength(d);
-    const pt2 = lapTrace.getPointAtLength((d + 4) % lapTotal);
+    const pt = lapPath.getPointAtLength(d);
+    const pt2 = lapPath.getPointAtLength((d + 4) % lapTotal);
     const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI);
     lapCar.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
 
@@ -236,18 +228,19 @@
     lapSecs.forEach((s, i) => {
       s.classList.toggle("hit", i <= activeIdx);
       s.classList.toggle("cur", i === activeIdx);
+      s.setAttribute("aria-pressed", String(i === activeIdx));
     });
     if (lapLbl) lapLbl.textContent = STAGE_NAMES[activeIdx];
     if (bayGlow) bayGlow.style.opacity = (0.45 + cp * 0.55).toFixed(2);
   };
 
   if (lapTrace && lapWps.length) {
-    lapTotal = lapTrace.getTotalLength();
-    lapTrace.style.strokeDasharray = "1";
-    lapTrace.style.strokeDashoffset = "0.95";
+    lapTotal = lapPath.getTotalLength();
+    lapTrace.style.strokeDasharray = lapTotal;
+    lapTrace.style.strokeDashoffset = lapTotal;
     /* Auto-snap all 4 Pit Gates dead-center onto the exact track geometry */
     lapWps.forEach((wp, i) => {
-      const pt = lapTrace.getPointAtLength(lapTotal * WP_FRACS[i]);
+      const pt = lapPath.getPointAtLength(lapTotal * WP_FRACS[i]);
       wp.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
     });
     renderLapAt(WP_FRACS[0]);
@@ -256,8 +249,9 @@
     const jumpStage = idx => {
       const targetP = WP_FRACS[idx];
       manualLock = true;
-      if (hasGSAP) {
+      if (hasGSAP && !reducedMotion) {
         gsap.to(manualProgress, {
+          overwrite: true,
           p: targetP, duration: .9, ease: "power2.inOut",
           onUpdate: () => renderLapAt(manualProgress.p)
         });
@@ -350,6 +344,66 @@
     });
     lb.addEventListener("touchstart", e => { lbX = e.touches[0].clientX; }, { passive: true });
     lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - lbX; if (Math.abs(dx) > 50) lbStep(dx > 0 ? 1 : -1); });
+  }
+
+  // Keep the original group keyboard-accessible. The second copy closes the visual loop.
+  for (const reel of $$("[data-reel]")) {
+    const group = reel.firstElementChild;
+    const control = reel.previousElementSibling;
+    const copy = group.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("button, a").forEach(el => el.tabIndex = -1);
+    reel.append(copy);
+
+    let paused = reducedMotion;
+    let touching = false;
+    let visible = false;
+    let previous = 0;
+    let frame = 0;
+    let remainder = 0;
+
+    function tick(time) {
+      const elapsed = previous ? Math.min(time - previous, 64) : 0;
+      previous = time;
+      remainder += elapsed * (reel.dataset.reel === "projects" ? .035 : .048);
+      const pixels = Math.floor(remainder);
+      if (pixels) {
+        remainder -= pixels;
+        reel.scrollLeft = (reel.scrollLeft + pixels) % group.offsetWidth;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (visible && !paused && !touching && !document.hidden && !reel.matches(":focus-within")) {
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    function updateControl() {
+      control.hidden = false;
+      control.textContent = paused ? "تشغيل الحركة" : "إيقاف الحركة";
+      control.setAttribute("aria-label", control.textContent + " · " + reel.getAttribute("aria-label"));
+    }
+
+    control.addEventListener("click", () => {
+      paused = !paused;
+      updateControl();
+      sync();
+    });
+    reel.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { touching = true; sync(); } });
+    reel.addEventListener("pointerleave", () => { touching = false; sync(); });
+    reel.addEventListener("touchstart", () => { touching = true; sync(); }, { passive: true });
+    for (const name of ["touchend", "touchcancel"]) {
+      reel.addEventListener(name, () => { touching = false; sync(); }, { passive: true });
+    }
+    reel.addEventListener("focusin", sync);
+    reel.addEventListener("focusout", () => requestAnimationFrame(sync));
+    document.addEventListener("visibilitychange", sync);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(reel);
+    updateControl();
   }
 
   /* --------------------------------------------------------------------------
@@ -452,12 +506,13 @@
     });
 
     zm.forEach(el => {
-      const r = el.getBoundingClientRect(), m = el.offsetHeight - vh;
-      el.style.setProperty("--z", m > 0 ? clamp(-r.top / (m * .75), 0, 1).toFixed(4) : 1);
+      const r = el.getBoundingClientRect();
+      const distance = el.offsetHeight - el.firstElementChild.offsetHeight;
+      el.style.setProperty("--z", reducedMotion || !distance ? 1 : clamp(-r.top / distance, 0, 1));
     });
 
     /* Scroll-linked GT car driving around the circuit (unless user manually clicked a stage while standing still) */
-    if (lapSvg && lapTotal) {
+    if (!reducedMotion && lapSvg && lapTotal) {
       if (Math.abs(y - lastY) > 6) manualLock = false;
       if (!manualLock) {
         const r = lapSvg.getBoundingClientRect();
