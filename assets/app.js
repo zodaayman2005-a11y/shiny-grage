@@ -104,78 +104,104 @@
 
   const ZONES = [
     {
-      k: "ZONE 01 · FRONT IMPACT",
+      k: "01 / 05",
+      side: "الواجهة الأمامية",
+      view: "front",
+      coords: { front: ["26%", "47%"] },
       t: "الواجهة الأمامية والكبوت",
       d: "أكتر منطقة معرضة للزلط والخدوش على الطرق السريعة. فيلم الـPPF من HEXIS أو FlexiShield أو Shiny Garage بيمتص الضربات ويحافظ على دهان العربية كأنها لسه طالعة من المعرض.",
       tags: ["PPF · HEXIS / FlexiShield / Shiny Garage", "ضمان 10 سنين", "التسليم 3–4 أيام"]
     },
     {
-      k: "ZONE 02 · WINDSHIELD & CABIN",
+      k: "02 / 05",
+      side: "الزجاج والمقصورة",
+      view: "front",
+      coords: { front: ["50%", "34%"], back: ["76%", "33%"] },
       t: "الزجاج الأمامي والمقصورة",
-      d: "حماية الزجاج بـGlass Guard ضد الزلط والخدوش، مع عزل حراري 3M أمريكي بضمان 10 سنين وعناية داخلية تفصيلية Mini Care للجلد والتابلوه.",
-      tags: ["عزل 3M + Glass Guard", "Mini Care داخلي", "ضمان 10 سنين للعزل"]
+      d: "حماية الزجاج بـGlass Guard ضد الزلط والخدوش، مع عزل حراري بضمان 10 سنين وعناية داخلية تفصيلية Mini Care للجلد والتابلوه.",
+      tags: ["عزل حراري + Glass Guard", "Mini Care داخلي", "ضمان 10 سنين للعزل"]
     },
     {
-      k: "ZONE 03 · DOORS & FENDERS",
+      k: "03 / 05",
+      side: "الجوانب والأبواب",
+      view: "front",
+      coords: { front: ["72%", "52%"], back: ["31%", "46%"] },
       t: "الأبواب والجوانب والرفارف",
       d: "حماية كاملة من خدوش الركن والاحتكاك اليومي بفيلم PPF، أو باقة Car Care وتلميع شامل بيرجّع عمق اللون ولمعته.",
-      tags: ["PPF كامل أو Car Care", "تلميع واستعادة اللمعة", "متابعة 7 و14 يوم وكل 6 شهور"]
+      tags: ["PPF كامل أو Car Care", "تلميع واستعادة اللمعة", "12 مراجعة لكل عربية بعد الـPPF"]
     },
     {
-      k: "ZONE 04 · RIMS & CALIPERS",
+      k: "04 / 05",
+      side: "الجنوط والفرامل",
+      view: "front",
+      coords: { front: ["51%", "73%"], back: ["45%", "70%"] },
       t: "الجنوط والكاليبر",
       d: "دهان جنوط Piano Black أو رمادي، إصلاح CNC احترافي للجنوط، وتغيير لون الكاليبر بخامة 3M أمريكي بـ4 ألوان رياضية.",
       tags: ["كاليبر 3M · دهان · CNC", "الكاليبر 6–8 ساعات", "دهان الجنوط 3–4 أيام"]
     },
     {
-      k: "ZONE 05 · REAR & BODYWORK",
+      k: "05 / 05",
+      side: "الزاوية الخلفية",
+      view: "back",
+      coords: { back: ["80%", "53%"] },
       t: "الخلفية والسمكرة والدهان",
       d: "تغطية PPF خلفية كاملة، أو إصلاح الخبطات ودهان بمطابقة دقيقة للون المصنع مع تشطيب احترافي قبل التسليم.",
       tags: ["حماية خلفية / سمكرة ودهان", "مطابقة لون المصنع", "اختار فرعك وقت الحجز"]
     }
   ];
 
-  const carVp = $("#car3d-vp"), carPlane = $("#car3d-plane"), zHud = $("#zhud");
-  let curZ = 0;
-  const setZone = i => {
-    const z = ZONES[i]; if (!z || i === curZ) return;
+  const zHud = $("#zhud"), angleLbl = $("#zmap-angle-lbl");
+  const zViews = $$("[data-zview]"), zViewBtns = $$("[data-zview-btn]");
+  let curZ = 0, curView = "front";
+
+  const applyView = v => {
+    curView = v;
+    zViews.forEach(el => el.classList.toggle("on", el.dataset.zview === v));
+    zViewBtns.forEach(b => {
+      const on = b.dataset.zviewBtn === v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    if (angleLbl) angleLbl.textContent = v === "front" ? "الواجهة الأمامية" : "الزاوية الخلفية";
+  };
+
+  const setZone = (i, preferredView) => {
+    const z = ZONES[i]; if (!z) return;
+    const targetView = preferredView && z.coords[preferredView]
+      ? preferredView
+      : (z.coords[curView] && preferredView !== "auto" ? curView : z.view);
+    const changedZone = i !== curZ;
     curZ = i;
-    $$("[data-z]").forEach(el => el.classList.toggle("on", +el.dataset.z === i));
+    applyView(targetView);
+
+    const pt = z.coords[targetView] || z.coords[z.view];
+    const activeViewEl = zViews.find(el => el.dataset.zview === targetView);
+    if (activeViewEl && pt) {
+      activeViewEl.style.setProperty("--fx", pt[0]);
+      activeViewEl.style.setProperty("--fy", pt[1]);
+    }
+
     $$("[data-zbtn]").forEach(el => el.classList.toggle("on", +el.dataset.zbtn === i));
     $("#zk").textContent = z.k;
+    const zSide = $("#zside"); if (zSide) zSide.textContent = z.side;
     $("#zt").textContent = z.t;
     $("#zd").textContent = z.d;
     $("#ztags").innerHTML = z.tags.map(t => `<span>${t}</span>`).join("");
-    if (zHud) { zHud.classList.remove("flash"); void zHud.offsetWidth; zHud.classList.add("flash"); }
+    if (changedZone && zHud) { zHud.classList.remove("flash"); void zHud.offsetWidth; zHud.classList.add("flash"); }
   };
-  $$("[data-z],[data-zbtn]").forEach(el => {
-    const idx = +(el.dataset.z ?? el.dataset.zbtn);
-    el.addEventListener("click", () => setZone(idx));
-    el.addEventListener("mouseenter", () => { if (innerWidth > 960) setZone(idx); });
+
+  $$("[data-zbtn]").forEach(el => {
+    const idx = +el.dataset.zbtn;
+    const pinView = el.dataset.pinView || "auto";
+    el.addEventListener("click", () => setZone(idx, pinView));
   });
 
-  /* 2.5D / Flat view switcher */
-  $$("[data-view]").forEach(btn => btn.addEventListener("click", () => {
-    const isFlat = btn.dataset.view === "flat";
-    carVp.classList.toggle("flat", isFlat);
-    $$("[data-view]").forEach(b => b.classList.toggle("on", b === btn));
+  zViewBtns.forEach(btn => btn.addEventListener("click", () => {
+    const v = btn.dataset.zviewBtn;
+    if (v === curView) return;
+    const curHasView = Boolean(ZONES[curZ].coords[v]);
+    setZone(curHasView ? curZ : (v === "back" ? 4 : 0), v);
   }));
-
-  /* Live subtle mouse-parallax depth on the 2.5D car */
-  if (carVp && carPlane && !reducedMotion && matchMedia("(hover:hover)").matches) {
-    carVp.addEventListener("mousemove", e => {
-      if (carVp.classList.contains("flat")) return;
-      const r = carVp.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - .5;
-      const ny = (e.clientY - r.top) / r.height - .5;
-      carPlane.style.setProperty("--rx", (nx * 10).toFixed(2) + "deg");
-      carPlane.style.setProperty("--ry", (-ny * 7).toFixed(2) + "deg");
-    });
-    carVp.addEventListener("mouseleave", () => {
-      carPlane.style.setProperty("--rx", "0deg");
-      carPlane.style.setProperty("--ry", "0deg");
-    });
-  }
 
   /* --------------------------------------------------------------------------
      5. Reveals & Count-Up Numbers (with comma formatting)
@@ -213,65 +239,7 @@
   pending.forEach(el => io.observe(el));
 
   /* --------------------------------------------------------------------------
-     6. Redesigned Grand-Prix Circuit Animation (Car driving + 4 clickable Pit Gates)
-     -------------------------------------------------------------------------- */
-  const lapSvg = $("#lap-svg"), lapTrace = $("#lap-trace"), lapCar = $("#lap-car");
-  const lapWps = $$(".wp", lapSvg), lapSecs = $$(".lap-sec"), lapLbl = $("#lap-cur-lbl"), bayGlow = $("#bay-glow");
-  const WP_FRACS = [0.05, 0.24, 0.55, 0.74];
-  const STAGE_NAMES = ["01 · اختار واحجز", "02 · تجهيز العربية", "03 · التنفيذ بدقة", "04 · مراجعة وتسليم"];
-  let lapTotal = 0, manualLock = false, manualProgress = { p: 0.05 };
-
-  const renderLapAt = p => {
-    if (!lapTrace || !lapCar || !lapTotal) return;
-    const cp = clamp(p, 0, 1);
-    lapTrace.style.strokeDashoffset = (1 - cp).toFixed(4);
-    const d = cp * lapTotal;
-    const pt = lapTrace.getPointAtLength(d);
-    const pt2 = lapTrace.getPointAtLength((d + 4) % lapTotal);
-    const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI);
-    lapCar.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
-
-    const activeIdx = cp < WP_FRACS[1] - .03 ? 0 : cp < WP_FRACS[2] - .04 ? 1 : cp < WP_FRACS[3] - .04 ? 2 : 3;
-    lapWps.forEach((w, i) => w.classList.toggle("hit", cp >= WP_FRACS[i] - .02 || i === 0));
-    lapSecs.forEach((s, i) => {
-      s.classList.toggle("hit", i <= activeIdx);
-      s.classList.toggle("cur", i === activeIdx);
-    });
-    if (lapLbl) lapLbl.textContent = STAGE_NAMES[activeIdx];
-    if (bayGlow) bayGlow.style.opacity = (0.45 + cp * 0.55).toFixed(2);
-  };
-
-  if (lapTrace && lapWps.length) {
-    lapTotal = lapTrace.getTotalLength();
-    lapTrace.style.strokeDasharray = "1";
-    lapTrace.style.strokeDashoffset = "0.95";
-    /* Auto-snap all 4 Pit Gates dead-center onto the exact track geometry */
-    lapWps.forEach((wp, i) => {
-      const pt = lapTrace.getPointAtLength(lapTotal * WP_FRACS[i]);
-      wp.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
-    });
-    renderLapAt(WP_FRACS[0]);
-
-    /* Click any sector card or pit gate to drive the car smoothly right there! */
-    const jumpStage = idx => {
-      const targetP = WP_FRACS[idx];
-      manualLock = true;
-      if (hasGSAP) {
-        gsap.to(manualProgress, {
-          p: targetP, duration: .9, ease: "power2.inOut",
-          onUpdate: () => renderLapAt(manualProgress.p)
-        });
-      } else {
-        manualProgress.p = targetP;
-        renderLapAt(targetP);
-      }
-    };
-    lapSecs.forEach((s, i) => s.addEventListener("click", () => jumpStage(i)));
-    lapWps.forEach((w, i) => w.addEventListener("click", () => jumpStage(i)));
-  }
-
-  /* --------------------------------------------------------------------------
-     7. Interactive 3-Step Booking Phone
+     6. Interactive 3-Step Booking Phone
      -------------------------------------------------------------------------- */
   (() => {
     const ap = $("[data-ap]"); if (!ap) return;
@@ -325,6 +293,18 @@
      9. Real Projects Lightbox
      -------------------------------------------------------------------------- */
   const PROJECTS = [
+    {
+      t: "حماية PPF كاملة بلمعة مراية",
+      imgs: [
+        "assets/photos/sg-work-01.webp",
+        "assets/photos/sg-work-02.webp",
+        "assets/photos/sg-work-03.webp",
+        "assets/photos/sg-work-04.webp",
+        "assets/photos/sg-work-05.webp",
+        "assets/photos/sg-work-06.webp",
+        "assets/photos/sg-work-07.webp"
+      ]
+    },
     { t: "حماية الدهان والزجاج وعزل حراري", imgs: ["assets/photos/tiguan.webp", "assets/photos/tiguanBack.webp"] },
     { t: "حماية كاملة للدهان بلمعة عميقة", imgs: ["assets/photos/cupraFront.webp", "assets/photos/cupraRear.webp", "assets/photos/cupraDetail.webp", "assets/photos/cupraXpel.webp"] },
     { t: "فيلم حماية مطفي (Matte PPF)", imgs: ["assets/photos/tucson.webp", "assets/photos/tucsonDetail.webp"] }
@@ -340,7 +320,7 @@
   const lbStep = d => { const n = PROJECTS[lbW].imgs.length; lbI = (lbI + d + n) % n; lbShow(); };
   document.addEventListener("click", e => {
     const g = e.target.closest("[data-gal]");
-    if (g) { lbW = +g.dataset.gal; lbI = 0; lbShow(); openModal(lb); }
+    if (g) { lbW = +g.dataset.gal; lbI = g.dataset.galIdx ? +g.dataset.galIdx : 0; lbShow(); openModal(lb); }
   });
   if (lb) {
     lb.addEventListener("click", e => {
@@ -417,9 +397,9 @@
 
   const skLoop = () => {
     sk += (skT - sk) * .15; skT *= .88;
-    skEls.forEach(e => { e.style.transform = `skewX(${sk.toFixed(2)}deg)`; });
+    skEls.forEach(e => { e.style.setProperty("--sk", `${sk.toFixed(2)}deg`); });
     if (Math.abs(sk) > .03 || Math.abs(skT) > .03) requestAnimationFrame(skLoop);
-    else { skRun = false; skEls.forEach(e => { e.style.transform = ""; }); }
+    else { skRun = false; skEls.forEach(e => { e.style.setProperty("--sk", "0deg"); }); }
   };
 
   const upd = () => {
@@ -455,17 +435,6 @@
       const r = el.getBoundingClientRect(), m = el.offsetHeight - vh;
       el.style.setProperty("--z", m > 0 ? clamp(-r.top / (m * .75), 0, 1).toFixed(4) : 1);
     });
-
-    /* Scroll-linked GT car driving around the circuit (unless user manually clicked a stage while standing still) */
-    if (lapSvg && lapTotal) {
-      if (Math.abs(y - lastY) > 6) manualLock = false;
-      if (!manualLock) {
-        const r = lapSvg.getBoundingClientRect();
-        const p = clamp((vh * .86 - r.top) / (vh * .78), 0.04, 0.96);
-        manualProgress.p = p;
-        renderLapAt(p);
-      }
-    }
 
     if (!reducedMotion && skEls.length) {
       skT = clamp((y - lastY) * .24, -10, 10);
