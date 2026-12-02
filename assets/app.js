@@ -93,15 +93,6 @@
   /* --------------------------------------------------------------------------
      4. Hero Spotlight + Mouse-Driven 2.5D Car Perspective Stage
      -------------------------------------------------------------------------- */
-  const hero = $(".hero");
-  if (hero && matchMedia("(hover:hover)").matches) {
-    hero.addEventListener("mousemove", e => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
-      hero.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
-    });
-  }
-
   const ZONES = [
     {
       k: "01 / 05",
@@ -239,30 +230,103 @@
   pending.forEach(el => io.observe(el));
 
   /* --------------------------------------------------------------------------
-     6. Interactive 3-Step Booking Phone
+     6. Redesigned Grand-Prix Circuit Animation (Car driving + 4 clickable Pit Gates)
      -------------------------------------------------------------------------- */
-  (() => {
-    const ap = $("[data-ap]"); if (!ap) return;
-    const steps = $$(".ap-steps li", ap), scs = $$(".ap-sc", ap), dots = $$(".ap-dots i", ap), fls = $$(".ap-fl", ap), cta = $(".ap-cta", ap);
-    let cur = 0, paused = false, timer;
-    const show = idx => {
-      cur = (idx + 3) % 3;
-      steps.forEach((el, i) => { el.classList.remove("on"); if (i === cur) { void el.offsetWidth; el.classList.add("on"); } });
-      scs.forEach((s, i) => s.classList.toggle("on", i === cur));
-      dots.forEach((d, i) => { d.classList.toggle("on", i === cur); d.classList.toggle("done", i < cur); });
-      fls.forEach((f, i) => f.classList.toggle("on", i === cur));
-      if (cta) cta.textContent = cur === 2 ? "تأكيد الحجز" : "كمّل";
-    };
-    const sched = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(cur + 1); sched(); }, 3400); };
-    steps.forEach((el, i) => {
-      const go = () => { show(i); sched(); };
-      el.addEventListener("click", go);
-      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  const lapSvg = $("#lap-svg"), lapTrace = $("#lap-trace"), lapCar = $("#lap-car");
+  const lapPath = $("#circuit-line");
+  const lapWps = $$(".wp", lapSvg), lapSecs = $$(".lap-sec"), lapLbl = $("#lap-cur-lbl"), bayGlow = $("#bay-glow");
+  const WP_FRACS = [0.05, 0.24, 0.55, 0.74];
+  const STAGE_NAMES = ["01 · اختار واحجز", "02 · تجهيز العربية", "03 · التنفيذ بدقة", "04 · مراجعة وتسليم"];
+  let lapTotal = 0, manualLock = false, manualProgress = { p: 0.05 };
+
+  const renderLapAt = p => {
+    if (!lapTrace || !lapCar || !lapTotal) return;
+    const cp = clamp(p, 0, 1);
+    lapTrace.style.strokeDashoffset = (1 - cp) * lapTotal;
+    const d = cp * lapTotal;
+    const pt = lapPath.getPointAtLength(d);
+    const pt2 = lapPath.getPointAtLength((d + 4) % lapTotal);
+    const ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * (180 / Math.PI);
+    lapCar.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+
+    const activeIdx = cp < WP_FRACS[1] - .03 ? 0 : cp < WP_FRACS[2] - .04 ? 1 : cp < WP_FRACS[3] - .04 ? 2 : 3;
+    lapWps.forEach((w, i) => w.classList.toggle("hit", cp >= WP_FRACS[i] - .02 || i === 0));
+    lapSecs.forEach((s, i) => {
+      s.classList.toggle("hit", i <= activeIdx);
+      s.classList.toggle("cur", i === activeIdx);
+      s.setAttribute("aria-pressed", String(i === activeIdx));
     });
-    ap.addEventListener("mouseenter", () => { paused = true; ap.classList.add("paused"); clearTimeout(timer); });
-    ap.addEventListener("mouseleave", () => { paused = false; ap.classList.remove("paused"); sched(); });
-    show(0); sched();
-  })();
+    if (lapLbl) lapLbl.textContent = STAGE_NAMES[activeIdx];
+    if (bayGlow) bayGlow.style.opacity = (0.45 + cp * 0.55).toFixed(2);
+  };
+
+  if (lapTrace && lapWps.length) {
+    lapTotal = lapPath.getTotalLength();
+    lapTrace.style.strokeDasharray = lapTotal;
+    lapTrace.style.strokeDashoffset = lapTotal;
+    /* Auto-snap all 4 Pit Gates dead-center onto the exact track geometry */
+    lapWps.forEach((wp, i) => {
+      const pt = lapPath.getPointAtLength(lapTotal * WP_FRACS[i]);
+      wp.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+    });
+    renderLapAt(WP_FRACS[0]);
+
+    /* Click any sector card or pit gate to drive the car smoothly right there! */
+    const jumpStage = idx => {
+      const targetP = WP_FRACS[idx];
+      manualLock = true;
+      if (hasGSAP && !reducedMotion) {
+        gsap.to(manualProgress, {
+          overwrite: true,
+          p: targetP, duration: .9, ease: "power2.inOut",
+          onUpdate: () => renderLapAt(manualProgress.p)
+        });
+      } else {
+        manualProgress.p = targetP;
+        renderLapAt(targetP);
+      }
+    };
+    lapSecs.forEach((s, i) => s.addEventListener("click", () => jumpStage(i)));
+    lapWps.forEach((w, i) => w.addEventListener("click", () => jumpStage(i)));
+  }
+
+  /* --------------------------------------------------------------------------
+     7. Interactive 3-Step Booking Phone
+     -------------------------------------------------------------------------- */
+  const appPreview = $("[data-ap]");
+  if (appPreview) {
+    const steps = $$("[data-ap-step]", appPreview);
+    const panels = $$(".ap-sc", appPreview);
+    const segments = $$(".ap-dots i", appPreview);
+    const counter = $(".ap-counter", appPreview);
+    const next = $(".ap-next", appPreview);
+    const book = $(".ap-book", appPreview);
+    const numbers = new Intl.NumberFormat("ar-EG");
+    let current = 0;
+
+    function showStep(index) {
+      current = index;
+      steps.forEach((step, i) => {
+        const selected = i === index;
+        step.classList.toggle("on", selected);
+        step.setAttribute("aria-pressed", String(selected));
+        panels[i].hidden = !selected;
+        panels[i].classList.toggle("on", selected);
+        segments[i].classList.toggle("on", i <= index);
+      });
+      counter.textContent = numbers.format(index + 1) + " / " + numbers.format(steps.length);
+      const last = index === steps.length - 1;
+      next.hidden = last;
+      book.hidden = !last;
+      if (!last) next.firstChild.textContent = steps[index + 1].querySelector("b").textContent + " ";
+    }
+
+    steps.forEach((step, i) => step.addEventListener("click", () => showStep(i)));
+    next.addEventListener("click", () => {
+      showStep(current + 1);
+      if (next.hidden) book.focus({ preventScroll: true });
+    });
+  }
 
   /* --------------------------------------------------------------------------
      8. Before / After Slider
@@ -330,6 +394,66 @@
     });
     lb.addEventListener("touchstart", e => { lbX = e.touches[0].clientX; }, { passive: true });
     lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - lbX; if (Math.abs(dx) > 50) lbStep(dx > 0 ? 1 : -1); });
+  }
+
+  // Keep the original group keyboard-accessible. The second copy closes the visual loop.
+  for (const reel of $$("[data-reel]")) {
+    const group = reel.firstElementChild;
+    const control = reel.previousElementSibling;
+    const copy = group.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("button, a").forEach(el => el.tabIndex = -1);
+    reel.append(copy);
+
+    let paused = reducedMotion;
+    let touching = false;
+    let visible = false;
+    let previous = 0;
+    let frame = 0;
+    let remainder = 0;
+
+    function tick(time) {
+      const elapsed = previous ? Math.min(time - previous, 64) : 0;
+      previous = time;
+      remainder += elapsed * (reel.dataset.reel === "projects" ? .035 : .048);
+      const pixels = Math.floor(remainder);
+      if (pixels) {
+        remainder -= pixels;
+        reel.scrollLeft = (reel.scrollLeft + pixels) % group.offsetWidth;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    function sync() {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (visible && !paused && !touching && !document.hidden && !reel.matches(":focus-within")) {
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    function updateControl() {
+      control.hidden = false;
+      control.textContent = paused ? "تشغيل الحركة" : "إيقاف الحركة";
+      control.setAttribute("aria-label", control.textContent + " · " + reel.getAttribute("aria-label"));
+    }
+
+    control.addEventListener("click", () => {
+      paused = !paused;
+      updateControl();
+      sync();
+    });
+    reel.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { touching = true; sync(); } });
+    reel.addEventListener("pointerleave", () => { touching = false; sync(); });
+    reel.addEventListener("touchstart", () => { touching = true; sync(); }, { passive: true });
+    for (const name of ["touchend", "touchcancel"]) {
+      reel.addEventListener(name, () => { touching = false; sync(); }, { passive: true });
+    }
+    reel.addEventListener("focusin", sync);
+    reel.addEventListener("focusout", () => requestAnimationFrame(sync));
+    document.addEventListener("visibilitychange", sync);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(reel);
+    updateControl();
   }
 
   /* --------------------------------------------------------------------------
@@ -402,14 +526,20 @@
     else { skRun = false; skEls.forEach(e => { e.style.setProperty("--sk", "0deg"); }); }
   };
 
+  const bookingSurfaces = $$("#book, #app-preview");
   const upd = () => {
     tick = false;
     const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
     if (prog) prog.style.setProperty("--p", max > 0 ? y / max : 0);
     if (nav) nav.classList.toggle("sc", y > 48);
     if (mbar) {
-      const bk = $("#book"), br = bk && bk.getBoundingClientRect();
-      mbar.classList.toggle("on", y > vh * .82 && !(br && br.top < vh && br.bottom > 0));
+      const bookingVisible = bookingSurfaces.some(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.height > 0 && rect.top < vh && rect.bottom > 0;
+      });
+      const showBar = y > vh * .82 && !bookingVisible;
+      mbar.classList.toggle("on", showBar);
+      mbar.inert = !showBar;
     }
     if (pending.length) pending = pending.filter(el => {
       if (el.classList.contains("in")) return false;
@@ -432,9 +562,21 @@
     });
 
     zm.forEach(el => {
-      const r = el.getBoundingClientRect(), m = el.offsetHeight - vh;
-      el.style.setProperty("--z", m > 0 ? clamp(-r.top / (m * .75), 0, 1).toFixed(4) : 1);
+      const r = el.getBoundingClientRect();
+      const distance = el.offsetHeight - el.firstElementChild.offsetHeight;
+      el.style.setProperty("--z", reducedMotion || !distance ? 1 : clamp(-r.top / distance, 0, 1));
     });
+
+    /* Scroll-linked GT car driving around the circuit (unless user manually clicked a stage while standing still) */
+    if (!reducedMotion && lapSvg && lapTotal) {
+      if (Math.abs(y - lastY) > 6) manualLock = false;
+      if (!manualLock) {
+        const r = lapSvg.getBoundingClientRect();
+        const p = clamp((vh * .86 - r.top) / (vh * .78), 0.04, 0.96);
+        manualProgress.p = p;
+        renderLapAt(p);
+      }
+    }
 
     if (!reducedMotion && skEls.length) {
       skT = clamp((y - lastY) * .24, -10, 10);
