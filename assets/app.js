@@ -16,6 +16,21 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const studioHero = $(".studio-hero");
+  const studioShot = $("#studio-shot");
+  const shotControls = $(".studio-shots");
+  if (studioShot && shotControls) {
+    const shots = $$("button[data-shot]", shotControls);
+    for (const button of shots) {
+      button.addEventListener("click", () => {
+        studioShot.src = button.dataset.shot;
+        studioShot.alt = button.dataset.alt;
+        shots.forEach(shot => shot.setAttribute("aria-pressed", String(shot === button)));
+      });
+    }
+    shotControls.hidden = false;
+  }
+
   /* --------------------------------------------------------------------------
      1. Dual Launch Mode ("app" vs "call" fallback)
      -------------------------------------------------------------------------- */
@@ -516,7 +531,7 @@
   });
   sizeHs();
 
-  const prog = $("#prog"), mbar = $("#mbar"), zm = $$("[data-zoom]"), hx = $$("[data-hx]"), skEls = $$("[data-skew]");
+  const prog = $("#prog"), mbar = $("#mbar"), hx = $$("[data-hx]"), skEls = $$("[data-skew]");
   let tick = false, lastY = scrollY, sk = 0, skT = 0, skRun = false;
 
   const skLoop = () => {
@@ -561,11 +576,9 @@
       const bar = $(".hs-bar i", c); if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
     });
 
-    zm.forEach(el => {
-      const r = el.getBoundingClientRect();
-      const distance = el.offsetHeight - el.firstElementChild.offsetHeight;
-      el.style.setProperty("--z", reducedMotion || !distance ? 1 : clamp(-r.top / distance, 0, 1));
-    });
+    if (studioHero && !reducedMotion && y <= studioHero.offsetHeight) {
+      studioHero.style.setProperty("--z", clamp(y / studioHero.offsetHeight, 0, 1));
+    }
 
     /* Scroll-linked GT car driving around the circuit (unless user manually clicked a stage while standing still) */
     if (!reducedMotion && lapSvg && lapTotal) {

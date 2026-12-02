@@ -12,7 +12,7 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/favicon.png" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preload" as="image" href="assets/studio-hero.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/photos/hero-m4.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/logo-light.webp">
 
   <meta property="og:type" content="website">
@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Lalezar&family=Saira+Condensed:wght@700;800&family=Saira:ital,wght@0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=stats-2">
+  <link rel="stylesheet" href="assets/styles.css?v=studio-editorial">
 
   <script>document.documentElement.classList.add("js");</script>
 
@@ -212,18 +212,27 @@
 
 <main id="main-content">
 
-  <section id="top" class="studio-hero" data-zoom aria-label="استوديو شايني جراج">
-    <div class="studio-frame">
-      <div class="studio-art"><img src="assets/studio-hero.jpg" width="1280" height="640" fetchpriority="high" alt="شعار شايني جراج وسط إضاءة الاستوديو"></div>
-    </div>
-  </section>
-  <section class="studio-intro">
-    <div class="wrap intro-layout">
-      <div><h1>شايني جراج</h1><p>مركز حماية وعناية بالعربيات في المنصورة. في فرع توريل بنركّب أفلام حماية الدهان والعزل الحراري، وفي فرع حي الجامعة بنقدّم خدمات العناية وإصلاح الجنوط والسمكرة والدهان.</p></div>
-      <div class="hero-ctas">
-          <a class="r-btn" href="https://book.shinygarageppf.com" target="_blank" rel="noopener" data-app="booking" data-mag><span>احجز معادك الآن</span></a>
-          <a class="r-btn intro-map" href="#zonemap" data-go="zonemap" data-mag><span>خريطة الحماية ↓</span></a>
+  <section id="top" class="studio-hero" aria-labelledby="hero-title">
+    <div class="wrap studio-layout">
+      <div class="studio-copy">
+        <p class="studio-location">شايني جراج <span aria-hidden="true">/</span> المنصورة</p>
+        <h1 id="hero-title">حماية وعناية<br><em>لعربيتك.</em></h1>
+        <p class="studio-summary">في توريل لحماية البوية والعزل الحراري، وفي حي الجامعة للعناية بعربيتك وإصلاح الجنوط.</p>
+        <div class="hero-ctas">
+          <a class="r-btn" href="https://book.shinygarageppf.com" target="_blank" rel="noopener" data-app="booking"><span>احجز معادك</span></a>
+          <a class="studio-map" href="#zonemap" data-go="zonemap">خريطة الحماية <span aria-hidden="true">↓</span></a>
         </div>
+      </div>
+      <div class="studio-gallery">
+        <div class="studio-frame">
+          <img id="studio-shot" src="assets/photos/hero-m4.webp" width="1920" height="1217" fetchpriority="high" alt="واجهة عربية بي إم دبليو حمراء تحت ضوء النهار">
+        </div>
+        <div class="studio-shots" role="group" aria-label="اختار زاوية التصوير" hidden>
+          <button type="button" aria-pressed="true" aria-controls="studio-shot" data-shot="assets/photos/hero-m4.webp" data-alt="واجهة عربية بي إم دبليو حمراء تحت ضوء النهار">العربية بالكامل</button>
+          <button type="button" aria-pressed="false" aria-controls="studio-shot" data-shot="assets/photos/redHood.webp" data-alt="انعكاس إضاءة الاستوديو على الكبوت الأحمر">لمعة البوية</button>
+          <button type="button" aria-pressed="false" aria-controls="studio-shot" data-shot="assets/photos/sg-rim-card.webp" data-alt="لقطة قريبة للجنط الأمامي وتفاصيله">تفاصيل الجنوط</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1090,6 +1099,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-<script defer src="assets/app.js"></script>
+<script defer src="assets/app.js?v=studio-editorial"></script>
 </body>
 </html>
